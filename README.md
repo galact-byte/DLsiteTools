@@ -9,6 +9,7 @@
 - 作品详情、样张预览、复制番号、用浏览器打开官网
 - 封面防社死模糊
 - 代理：系统代理、自定义 `http` / `socks5`、直连
+- 启动时检查 GitHub Release，确认后自动下载并替换程序
 
 首次启动需确认年满 18 岁。默认站点是成人同人 `maniax`。
 
@@ -43,10 +44,10 @@ Go 测试：`go test ./...`
 ## 工作流
 
 - 推送到 `main` 或打开 Pull Request 时，GitHub Actions 会跑 Go 测试、前端测试，并编译 Windows 程序。
-- 推送 `v*` tag 时，会创建 GitHub Release，并附上 `DLsiteTools.exe`。
+- 推送 `v*` tag 时，会创建 GitHub Release，并附上 `DLsiteTools.exe` 和 `SHA256SUMS`。程序会读取这个 Release 做自动更新。
 
 ```
-git tag v0.1.0
-git push origin v0.1.0
+git tag v0.1.1
+git push origin v0.1.1
 ```
 

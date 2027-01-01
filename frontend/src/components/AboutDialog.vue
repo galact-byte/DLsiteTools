@@ -1,13 +1,14 @@
 <script setup>
 defineProps({
   open: { type: Boolean, default: false },
+  version: { type: String, default: '' },
+  checking: { type: Boolean, default: false },
 })
 
-const emit = defineEmits(['close'])
+const emit = defineEmits(['close', 'check'])
 
 const APP_NAME = 'DLsiteTools'
 const APP_AUTHOR = '兴兴'
-const APP_VERSION = '0.1.0'
 </script>
 
 <template>
@@ -39,8 +40,13 @@ const APP_VERSION = '0.1.0'
           </div>
           <div class="about-row">
             <span class="about-label">版本</span>
-            <span class="about-value mono">{{ APP_VERSION }}</span>
+            <span class="about-value mono">{{ version || '—' }}</span>
           </div>
+        </div>
+        <div class="about-actions">
+          <button type="button" class="btn sm" :disabled="checking" @click="emit('check')">
+            {{ checking ? '正在检查…' : '检查更新' }}
+          </button>
         </div>
       </div>
     </div>
@@ -110,5 +116,11 @@ const APP_VERSION = '0.1.0'
 
 .about-value.mono {
   font-family: var(--mono);
+}
+
+.about-actions {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 14px;
 }
 </style>

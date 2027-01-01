@@ -6,6 +6,18 @@ export function AppName() {
   return window['go']['main']['App']['AppName']();
 }
 
+export function ApplyUpdate() {
+  return window['go']['main']['App']['ApplyUpdate']();
+}
+
+export function CheckUpdate() {
+  return window['go']['main']['App']['CheckUpdate']();
+}
+
+export function CurrentVersion() {
+  return window['go']['main']['App']['CurrentVersion']();
+}
+
 export function GetDlsiteList(arg1) {
   return window['go']['main']['App']['GetDlsiteList'](arg1);
 }

@@ -111,3 +111,11 @@ type ProxyTestResult struct {
 	Proxy   string `json:"proxy"`
 	Message string `json:"message"`
 }
+
+type UpdateInfo struct {
+	Current   string `json:"current"`
+	Latest    string `json:"latest"`
+	Available bool   `json:"available"`
+	Notes     string `json:"notes"`
+	URL       string `json:"url"`
+}

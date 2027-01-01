@@ -4,6 +4,12 @@ import {models} from '../models';
 
 export function AppName():Promise<string>;
 
+export function ApplyUpdate():Promise<void>;
+
+export function CheckUpdate():Promise<models.UpdateInfo>;
+
+export function CurrentVersion():Promise<string>;
+
 export function GetDlsiteList(arg1:models.DlsiteListQuery):Promise<models.DlsiteListResult>;
 
 export function GetDlsiteProduct(arg1:string):Promise<models.DlsiteProductResult>;

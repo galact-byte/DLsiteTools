@@ -61,7 +61,7 @@ function trapTab(e) {
   background: rgba(0, 0, 0, 0.45);
   display: grid;
   place-items: center;
-  z-index: 120;
+  z-index: 1900;
 }
 .modal {
   width: min(440px, 92vw);

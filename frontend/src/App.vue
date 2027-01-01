@@ -2,6 +2,7 @@
 import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 import { createConfirmState, provideAppServices } from './composables/useAppConfirm.js'
 import { mapDlsiteError } from './utils/errorMapper.js'
+import { ApplyUpdate, CheckUpdate, CurrentVersion } from '../wailsjs/go/main/App'
 import ConfirmDialog from './components/ConfirmDialog.vue'
 import AboutDialog from './components/AboutDialog.vue'
 import DlsiteView from './components/DlsiteView.vue'
@@ -14,6 +15,8 @@ const adultAck = ref(false)
 const adultDeclined = ref(false)
 const settingsOpen = ref(false)
 const aboutOpen = ref(false)
+const appVersion = ref('')
+const updateBusy = ref(false)
 const toasts = ref([])
 const escapeTick = ref(0)
 const queryTick = ref(0)
@@ -39,10 +42,49 @@ async function askAdultAck() {
     persistAck()
     adultAck.value = true
     adultDeclined.value = false
+    checkForUpdate({ quiet: true })
     return
   }
   adultAck.value = false
   adultDeclined.value = true
+}
+
+async function loadVersion() {
+  try {
+    appVersion.value = await CurrentVersion()
+  } catch {
+    appVersion.value = ''
+  }
+}
+
+async function checkForUpdate(opts = {}) {
+  const quiet = !!opts.quiet
+  if (updateBusy.value) return
+  updateBusy.value = true
+  try {
+    const info = await CheckUpdate()
+    if (info?.current) appVersion.value = info.current
+    if (!info?.available) {
+      if (!quiet) showToast(info?.latest ? `当前已是最新版本 ${info.current || info.latest}` : '当前已是最新版本')
+      return
+    }
+    const notes = String(info.notes || '').trim()
+    const message = notes
+      ? `发现新版本 ${info.latest}，当前版本 ${info.current}。\n\n${notes}\n\n是否立即更新并重新启动？`
+      : `发现新版本 ${info.latest}，当前版本 ${info.current}。是否立即更新并重新启动？`
+    const ok = await appConfirm({ title: '发现新版本', message })
+    if (!ok) return
+    showToast('正在下载更新…')
+    try {
+      await ApplyUpdate()
+    } catch (e) {
+      showToast(e?.message || String(e) || '更新失败')
+    }
+  } catch (e) {
+    if (!quiet) showToast(e?.message || String(e) || '检查更新失败')
+  } finally {
+    updateBusy.value = false
+  }
 }
 
 let toastSeq = 0
@@ -95,7 +137,9 @@ function onKeydown(e) {
 
 onMounted(() => {
   adultAck.value = readAck()
+  loadVersion()
   if (!adultAck.value) askAdultAck()
+  else checkForUpdate({ quiet: true })
   window.addEventListener('keydown', onKeydown)
 })
 onUnmounted(() => {
@@ -127,7 +171,13 @@ onUnmounted(() => {
       </section>
     </main>
 
-    <AboutDialog :open="aboutOpen" @close="aboutOpen = false" />
+    <AboutDialog
+      :open="aboutOpen"
+      :version="appVersion"
+      :checking="updateBusy"
+      @close="aboutOpen = false"
+      @check="checkForUpdate()"
+    />
     <component
       :is="NetworkSettings"
       v-if="NetworkSettings"
