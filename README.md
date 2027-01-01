@@ -12,6 +12,10 @@
 
 首次启动需确认年满 18 岁。默认站点是成人同人 `maniax`。
 
+## 作者
+
+兴兴
+
 ## 数据
 
 配置和缓存写在 `%AppData%\DLsiteTools`：
@@ -35,3 +39,14 @@ wails build
 Go 测试：`go test ./...`
 
 前端测试：在 `frontend` 目录运行 `npm test`。
+
+## 工作流
+
+- 推送到 `main` 或打开 Pull Request 时，GitHub Actions 会跑 Go 测试、前端测试，并编译 Windows 程序。
+- 推送 `v*` tag 时，会创建 GitHub Release，并附上 `DLsiteTools.exe`。
+
+```
+git tag v0.1.0
+git push origin v0.1.0
+```
+

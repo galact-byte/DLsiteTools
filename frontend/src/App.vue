@@ -3,6 +3,7 @@ import { defineAsyncComponent, onMounted, onUnmounted, ref } from 'vue'
 import { createConfirmState, provideAppServices } from './composables/useAppConfirm.js'
 import { mapDlsiteError } from './utils/errorMapper.js'
 import ConfirmDialog from './components/ConfirmDialog.vue'
+import AboutDialog from './components/AboutDialog.vue'
 import DlsiteView from './components/DlsiteView.vue'
 
 const ACK_KEY = 'dlsite-tools-adult-ack'
@@ -12,6 +13,7 @@ const AGE_MESSAGE = '该分区读取 DLsite 公开商品页（默认成人同人
 const adultAck = ref(false)
 const adultDeclined = ref(false)
 const settingsOpen = ref(false)
+const aboutOpen = ref(false)
 const toasts = ref([])
 const escapeTick = ref(0)
 const queryTick = ref(0)
@@ -78,6 +80,7 @@ function focusSearch() {
 function onKeydown(e) {
   if (e.key === 'Escape') {
     if (confirmState.value.open) { settleConfirm(false); return }
+    if (aboutOpen.value) { aboutOpen.value = false; return }
     if (settingsOpen.value) { settingsOpen.value = false; return }
     escapeTick.value += 1
     return
@@ -105,9 +108,12 @@ onUnmounted(() => {
     <header class="app-header">
       <div class="brand">
         <h1>DLsiteTools</h1>
-        <p class="status">无需登录 · 数据仅本地查询</p>
+        <p class="status">无需登录 · 数据仅本地查询 · 作者 兴兴</p>
       </div>
-      <button type="button" class="btn sm" @click="settingsOpen = true">代理</button>
+      <div class="header-actions">
+        <button type="button" class="btn sm" @click="aboutOpen = true">关于</button>
+        <button type="button" class="btn sm" @click="settingsOpen = true">代理</button>
+      </div>
     </header>
 
     <main class="app-main">
@@ -121,6 +127,7 @@ onUnmounted(() => {
       </section>
     </main>
 
+    <AboutDialog :open="aboutOpen" @close="aboutOpen = false" />
     <component
       :is="NetworkSettings"
       v-if="NetworkSettings"
@@ -190,6 +197,13 @@ onUnmounted(() => {
   margin: 0;
   font-size: 12px;
   color: var(--muted);
+}
+
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
 }
 
 .app-main {
