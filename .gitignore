@@ -1,0 +1,16 @@
+# Wails build output
+build/bin/
+
+# Frontend dependencies and build output
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/package.json.md5
+
+# Compiled binaries
+*.exe
+*.exe~
+
+# Logs
+*.log
